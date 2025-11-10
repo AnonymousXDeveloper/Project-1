@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduPress LMS Portal</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configure Tailwind for custom colors and Inter font -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#007bff', // Blue for primary actions
+                        'secondary': '#6c757d', // Gray for secondary elements
+                        'accent': '#ffc107', // Yellow for highlights
+                        'background': '#f8f9fa', // Light background
+                        'card': '#ffffff', // White card background
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar for aesthetics, particularly on the filter sidebar */
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background-color: #d1d5db; /* gray-300 */
+            border-radius: 3px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background-color: transparent;
+        }
+    </style>
+    <!-- Load Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-background min-h-screen flex flex-col font-sans">
+
+    <!-- Header / Navigation Bar -->
+    <header class="bg-card shadow-lg sticky top-0 z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <a href="#" class="flex-shrink-0 flex items-center">
+                    <span class="text-2xl font-bold text-primary">EduPress</span>
+                </a>
+
+                <!-- Desktop Navigation Links -->
+                <nav class="hidden md:flex space-x-8">
+                    <a href="#" class="text-secondary hover:text-primary transition duration-150 ease-in-out font-medium">Courses</a>
+                    <a href="#" class="text-secondary hover:text-primary transition duration-150 ease-in-out font-medium">Blog</a>
+                    <a href="#" class="text-secondary hover:text-primary transition duration-150 ease-in-out font-medium">Dashboard</a>
+                    <a href="#" class="text-secondary hover:text-primary transition duration-150 ease-in-out font-medium">Contact & FAQs</a>
+                </nav>
+
+                <!-- Auth Buttons (Login/Register) -->
+                <div class="hidden md:flex items-center space-x-4">
+                    <button onclick="showMessage('Login functionality not implemented yet.')" class="text-secondary hover:text-primary font-medium transition duration-150">Login</button>
+                    <button onclick="showMessage('Register functionality not implemented yet.')" class="bg-primary hover:bg-blue-600 text-white px-4 py-2 rounded-lg font-medium shadow-md transition duration-150">Register</button>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <button id="mobileMenuButton" class="md:hidden text-secondary hover:text-primary p-2 rounded-lg" aria-expanded="false">
+                    <i data-lucide="menu" class="w-6 h-6"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu (Hidden by default) -->
+        <div id="mobileMenu" class="md:hidden hidden">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <a href="#" class="block px-3 py-2 rounded-md text-base font-medium text-secondary hover:bg-background hover:text-primary">Courses</a>
+                <a href="#" class="block px-3 py-2 rounded-md text-base font-medium text-secondary hover:bg-background hover:text-primary">Blog</a>
+                <a href="#" class="block px-3 py-2 rounded-md text-base font-medium text-secondary hover:bg-background hover:text-primary">Dashboard</a>
+                <a href="#" class="block px-3 py-2 rounded-md text-base font-medium text-secondary hover:bg-background hover:text-primary">Contact & FAQs</a>
+                <button onclick="showMessage('Login functionality not implemented yet.')" class="w-full text-left px-3 py-2 rounded-md text-base font-medium text-primary hover:bg-background">Login</button>
+                <button onclick="showMessage('Register functionality not implemented yet.')" class="w-full text-left bg-primary text-white px-3 py-2 rounded-md text-base font-medium hover:bg-blue-600 mt-2">Register</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+
+        <!-- Page Header -->
+        <h1 class="text-4xl font-extrabold text-gray-800 mb-6">Explore Our Courses</h1>
+        <p class="text-lg text-secondary mb-8">Dive into expert-led lessons and start your learning journey today.</p>
+
+        <!-- Search Bar -->
+        <div class="mb-8 relative">
+            <input type="text" id="courseSearchInput" placeholder="Search for courses by title, topic, or instructor..." class="w-full pl-12 pr-4 py-3 border border-gray-300 rounded-xl shadow-lg focus:outline-none focus:ring-2 focus:ring-primary text-gray-700 transition duration-150" onkeyup="filterCourses()">
+            <i data-lucide="search" class="w-5 h-5 text-secondary absolute left-4 top-1/2 transform -translate-y-1/2"></i>
+        </div>
+
+        <!-- Main Layout: Filters + Course Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+
+            <!-- Filter Sidebar (Responsive: Visible on large screens, or toggleable on mobile) -->
+            <aside id="filterSidebar" class="lg:col-span-1 bg-card p-6 rounded-xl shadow-lg h-fit lg:sticky lg:top-20 custom-scroll overflow-y-auto max-h-[80vh]">
+                <h3 class="text-xl font-bold text-gray-800 mb-4 flex justify-between items-center">
+                    Filters
+                    <button id="closeFiltersButton" class="lg:hidden text-secondary hover:text-primary">
+                        <i data-lucide="x" class="w-6 h-6"></i>
+                    </button>
+                </h3>
+                
+                <!-- Category Filter -->
+                <div class="mb-6">
+                    <label class="block text-lg font-semibold text-gray-700 mb-2">Category</label>
+                    <div class="space-y-2 text-gray-600">
+                        <label class="flex items-center">
+                            <input type="checkbox" name="category" value="Development" class="rounded text-primary focus:ring-primary h-4 w-4" onchange="filterCourses()">
+                            <span class="ml-2">Web Development (8)</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" name="category" value="Design" class="rounded text-primary focus:ring-primary h-4 w-4" onchange="filterCourses()">
+                            <span class="ml-2">UX/UI Design (5)</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" name="category" value="Marketing" class="rounded text-primary focus:ring-primary h-4 w-4" onchange="filterCourses()">
+                            <span class="ml-2">Digital Marketing (3)</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" name="category" value="Data" class="rounded text-primary focus:ring-primary h-4 w-4" onchange="filterCourses()">
+                            <span class="ml-2">Data Science (6)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Price Filter -->
+                <div class="mb-6">
+                    <label class="block text-lg font-semibold text-gray-700 mb-2">Price</label>
+                    <div class="space-y-2 text-gray-600">
+                        <label class="flex items-center">
+                            <input type="radio" name="price" value="Free" class="rounded-full text-primary focus:ring-primary h-4 w-4" onchange="filterCourses()">
+                            <span class="ml-2">Free</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="radio" name="price" value="Paid" class="rounded-full text-primary focus:ring-primary h-4 w-4" onchange="filterCourses()">
+                            <span class="ml-2">Paid</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="radio" name="price" value="All" class="rounded-full text-primary focus:ring-primary h-4 w-4" checked onchange="filterCourses()">
+                            <span class="ml-2">All Courses</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Level Filter -->
+                <div class="mb-6">
+                    <label class="block text-lg font-semibold text-gray-700 mb-2">Level</label>
+                    <div class="space-y-2 text-gray-600">
+                        <label class="flex items-center">
+                            <input type="checkbox" name="level" value="Beginner" class="rounded text-primary focus:ring-primary h-4 w-4" onchange="filterCourses()">
+                            <span class="ml-2">Beginner</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" name="level" value="Intermediate" class="rounded text-primary focus:ring-primary h-4 w-4" onchange="filterCourses()">
+                            <span class="ml-2">Intermediate</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" name="level" value="Advanced" class="rounded text-primary focus:ring-primary h-4 w-4" onchange="filterCourses()">
+                            <span class="ml-2">Advanced</span>
+                        </label>
+                    </div>
+                </div>
+
+                <button onclick="clearFilters()" class="w-full text-center text-primary border border-primary hover:bg-primary hover:text-white transition duration-150 py-2 rounded-lg font-medium mt-4">Clear Filters</button>
+
+            </aside>
+            
+            <!-- Mobile Filter Toggle Button -->
+            <button id="showFiltersButton" class="lg:hidden w-full mb-6 bg-primary hover:bg-blue-600 text-white py-3 rounded-lg font-medium shadow-md transition duration-150 flex items-center justify-center">
+                <i data-lucide="filter" class="w-5 h-5 mr-2"></i> Show Filters
+            </button>
+
+
+            <!-- Course Cards Grid -->
+            <section id="courseListings" class="lg:col-span-3 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+
+                <!-- Course Card Template (Development: Paid, Intermediate) -->
+                <div class="course-card bg-card rounded-xl shadow-lg hover:shadow-xl transition duration-300 overflow-hidden border border-gray-100" data-category="Development" data-price="Paid" data-level="Intermediate" data-name="Advanced React Hooks">
+                    <div class="h-40 bg-gray-200 flex items-center justify-center text-gray-500">
+                        <i data-lucide="monitor" class="w-10 h-10 text-primary"></i>
+                    </div>
+                    <div class="p-5">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-xs font-semibold px-2 py-0.5 bg-primary/10 text-primary rounded-full">Development</span>
+                            <span class="text-lg font-bold text-gray-800">$149</span>
+                        </div>
+                        <h2 class="text-xl font-bold text-gray-800 mb-2">Advanced React Hooks</h2>
+                        <p class="text-sm text-secondary mb-4 line-clamp-2">Master complex state management and performance optimization with custom hooks.</p>
+                        <div class="flex items-center text-sm text-secondary mb-4 space-x-4">
+                            <div class="flex items-center">
+                                <i data-lucide="clock" class="w-4 h-4 mr-1 text-accent"></i> <span>15 Hours</span>
+                            </div>
+                            <div class="flex items-center">
+                                <i data-lucide="bar-chart-2" class="w-4 h-4 mr-1 text-accent"></i> <span>Intermediate</span>
+                            </div>
+                        </div>
+                        <a href="#" class="block text-center bg-primary hover:bg-blue-600 text-white py-2 rounded-lg font-medium transition duration-150" onclick="event.preventDefault(); showMessage('Navigating to course: Advanced React Hooks')">View Course</a>
+                    </div>
+                </div>
+
+                <!-- Course Card Template (Design: Free, Beginner) -->
+                <div class="course-card bg-card rounded-xl shadow-lg hover:shadow-xl transition duration-300 overflow-hidden border border-gray-100" data-category="Design" data-price="Free" data-level="Beginner" data-name="Introduction to Figma">
+                    <div class="h-40 bg-gray-200 flex items-center justify-center text-gray-500">
+                        <i data-lucide="pen-tool" class="w-10 h-10 text-primary"></i>
+                    </div>
+                    <div class="p-5">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-xs font-semibold px-2 py-0.5 bg-green-500/10 text-green-700 rounded-full">Design</span>
+                            <span class="text-lg font-bold text-green-600">Free</span>
+                        </div>
+                        <h2 class="text-xl font-bold text-gray-800 mb-2">Introduction to Figma</h2>
+                        <p class="text-sm text-secondary mb-4 line-clamp-2">Learn the basics of UI/UX design and prototyping using the industry standard tool.</p>
+                        <div class="flex items-center text-sm text-secondary mb-4 space-x-4">
+                            <div class="flex items-center">
+                                <i data-lucide="clock" class="w-4 h-4 mr-1 text-accent"></i> <span>4 Hours</span>
+                            </div>
+                            <div class="flex items-center">
+                                <i data-lucide="bar-chart-2" class="w-4 h-4 mr-1 text-accent"></i> <span>Beginner</span>
+                            </div>
+                        </div>
+                        <a href="#" class="block text-center bg-primary hover:bg-blue-600 text-white py-2 rounded-lg font-medium transition duration-150" onclick="event.preventDefault(); showMessage('Navigating to course: Introduction to Figma')">Enroll for Free</a>
+                    </div>
+                </div>
+
+                <!-- Course Card Template (Data: Paid, Advanced) -->
+                <div class="course-card bg-card rounded-xl shadow-lg hover:shadow-xl transition duration-300 overflow-hidden border border-gray-100" data-category="Data" data-price="Paid" data-level="Advanced" data-name="Deep Learning with PyTorch">
+                    <div class="h-40 bg-gray-200 flex items-center justify-center text-gray-500">
+                        <i data-lucide="layers-3" class="w-10 h-10 text-primary"></i>
+                    </div>
+                    <div class="p-5">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-xs font-semibold px-2 py-0.5 bg-purple-500/10 text-purple-700 rounded-full">Data Science</span>
+                            <span class="text-lg font-bold text-gray-800">$299</span>
+                        </div>
+                        <h2 class="text-xl font-bold text-gray-800 mb-2">Deep Learning with PyTorch</h2>
+                        <p class="text-sm text-secondary mb-4 line-clamp-2">Build and train cutting-edge neural networks for image and language processing.</p>
+                        <div class="flex items-center text-sm text-secondary mb-4 space-x-4">
+                            <div class="flex items-center">
+                                <i data-lucide="clock" class="w-4 h-4 mr-1 text-accent"></i> <span>30 Hours</span>
+                            </div>
+                            <div class="flex items-center">
+                                <i data-lucide="bar-chart-2" class="w-4 h-4 mr-1 text-accent"></i> <span>Advanced</span>
+                            </div>
+                        </div>
+                        <a href="#" class="block text-center bg-primary hover:bg-blue-600 text-white py-2 rounded-lg font-medium transition duration-150" onclick="event.preventDefault(); showMessage('Navigating to course: Deep Learning with PyTorch')">View Course</a>
+                    </div>
+                </div>
+
+                <!-- Course Card Template (Marketing: Paid, Beginner) -->
+                <div class="course-card bg-card rounded-xl shadow-lg hover:shadow-xl transition duration-300 overflow-hidden border border-gray-100" data-category="Marketing" data-price="Paid" data-level="Beginner" data-name="SEO Essentials">
+                    <div class="h-40 bg-gray-200 flex items-center justify-center text-gray-500">
+                        <i data-lucide="trending-up" class="w-10 h-10 text-primary"></i>
+                    </div>
+                    <div class="p-5">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-xs font-semibold px-2 py-0.5 bg-yellow-500/10 text-yellow-700 rounded-full">Marketing</span>
+                            <span class="text-lg font-bold text-gray-800">$79</span>
+                        </div>
+                        <h2 class="text-xl font-bold text-gray-800 mb-2">SEO Essentials</h2>
+                        <p class="text-sm text-secondary mb-4 line-clamp-2">Learn the foundational techniques for improving your website's search engine ranking.</p>
+                        <div class="flex items-center text-sm text-secondary mb-4 space-x-4">
+                            <div class="flex items-center">
+                                <i data-lucide="clock" class="w-4 h-4 mr-1 text-accent"></i> <span>6 Hours</span>
+                            </div>
+                            <div class="flex items-center">
+                                <i data-lucide="bar-chart-2" class="w-4 h-4 mr-1 text-accent"></i> <span>Beginner</span>
+                            </div>
+                        </div>
+                        <a href="#" class="block text-center bg-primary hover:bg-blue-600 text-white py-2 rounded-lg font-medium transition duration-150" onclick="event.preventDefault(); showMessage('Navigating to course: SEO Essentials')">View Course</a>
+                    </div>
+                </div>
+                
+                <!-- Course Card Template (Development: Free, Intermediate) -->
+                <div class="course-card bg-card rounded-xl shadow-lg hover:shadow-xl transition duration-300 overflow-hidden border border-gray-100" data-category="Development" data-price="Free" data-level="Intermediate" data-name="Python for Data Analysis">
+                    <div class="h-40 bg-gray-200 flex items-center justify-center text-gray-500">
+                        <i data-lucide="code" class="w-10 h-10 text-primary"></i>
+                    </div>
+                    <div class="p-5">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-xs font-semibold px-2 py-0.5 bg-primary/10 text-primary rounded-full">Development</span>
+                            <span class="text-lg font-bold text-green-600">Free</span>
+                        </div>
+                        <h2 class="text-xl font-bold text-gray-800 mb-2">Python for Data Analysis</h2>
+                        <p class="text-sm text-secondary mb-4 line-clamp-2">A practical guide to using Pandas and NumPy for data manipulation.</p>
+                        <div class="flex items-center text-sm text-secondary mb-4 space-x-4">
+                            <div class="flex items-center">
+                                <i data-lucide="clock" class="w-4 h-4 mr-1 text-accent"></i> <span>10 Hours</span>
+                            </div>
+                            <div class="flex items-center">
+                                <i data-lucide="bar-chart-2" class="w-4 h-4 mr-1 text-accent"></i> <span>Intermediate</span>
+                            </div>
+                        </div>
+                        <a href="#" class="block text-center bg-primary hover:bg-blue-600 text-white py-2 rounded-lg font-medium transition duration-150" onclick="event.preventDefault(); showMessage('Navigating to course: Python for Data Analysis')">Enroll for Free</a>
+                    </div>
+                </div>
+
+                <!-- No Results Message (Hidden by default) -->
+                <div id="noResults" class="hidden col-span-full py-12 text-center">
+                    <i data-lucide="frown" class="w-12 h-12 text-secondary mx-auto mb-4"></i>
+                    <p class="text-xl font-semibold text-gray-700">No courses found matching your criteria.</p>
+                    <p class="text-secondary">Try adjusting your search term or clearing the filters.</p>
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-12 bg-gray-800 text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+                <div>
+                    <h4 class="text-lg font-bold mb-3">EduPress</h4>
+                    <p class="text-sm text-gray-400">Your portal to world-class online education.</p>
+                </div>
+                <div>
+                    <h4 class="text-lg font-bold mb-3">Quick Links</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="#" class="hover:text-primary transition">All Courses</a></li>
+                        <li><a href="#" class="hover:text-primary transition">Blog</a></li>
+                        <li><a href="#" class="hover:text-primary transition">Instructor Dashboard</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-bold mb-3">Support</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="#" class="hover:text-primary transition">Help Center</a></li>
+                        <li><a href="#" class="hover:text-primary transition">FAQs</a></li>
+                        <li><a href="#" class="hover:text-primary transition">Contact Us</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-bold mb-3">Legal</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="#" class="hover:text-primary transition">Privacy Policy</a></li>
+                        <li><a href="#" class="hover:text-primary transition">Terms of Service</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="mt-8 pt-6 border-t border-gray-700 text-center">
+                <p class="text-sm text-gray-400">&copy; 2025 EduPress LMS Portal. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Message Box (Instead of alert()) -->
+    <div id="messageBox" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white p-6 rounded-lg shadow-2xl max-w-sm w-full transform transition-all duration-300 scale-95" role="alert">
+            <div class="flex justify-between items-center mb-4">
+                <h4 class="text-xl font-bold text-gray-800">Notification</h4>
+                <button onclick="closeMessageBox()" class="text-secondary hover:text-gray-900">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            <p id="messageText" class="text-gray-700"></p>
+            <button onclick="closeMessageBox()" class="mt-4 w-full bg-primary hover:bg-blue-600 text-white py-2 rounded-lg font-medium transition duration-150">Got It</button>
+        </div>
+    </div>
+
+
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // --- Message Box Functions ---
+        const messageBox = document.getElementById('messageBox');
+        const messageText = document.getElementById('messageText');
+
+        function showMessage(text) {
+            messageText.textContent = text;
+            messageBox.classList.remove('hidden');
+            messageBox.classList.add('flex');
+            lucide.createIcons(); // Re-create icons in the box if necessary
+        }
+
+        function closeMessageBox() {
+            messageBox.classList.add('hidden');
+            messageBox.classList.remove('flex');
+        }
+
+        // --- Mobile Menu Toggle ---
+        const mobileMenuButton = document.getElementById('mobileMenuButton');
+        const mobileMenu = document.getElementById('mobileMenu');
+
+        mobileMenuButton.addEventListener('click', () => {
+            const isExpanded = mobileMenuButton.getAttribute('aria-expanded') === 'true' || false;
+            mobileMenuButton.setAttribute('aria-expanded', !isExpanded);
+            mobileMenu.classList.toggle('hidden');
+            
+            // Toggle icon from menu to x
+            const menuIcon = mobileMenuButton.querySelector('i');
+            if (isExpanded) {
+                menuIcon.setAttribute('data-lucide', 'menu');
+            } else {
+                menuIcon.setAttribute('data-lucide', 'x');
+            }
+            lucide.createIcons();
+        });
+
+
+        // --- Filter Sidebar Toggle (for mobile) ---
+        const showFiltersButton = document.getElementById('showFiltersButton');
+        const closeFiltersButton = document.getElementById('closeFiltersButton');
+        const filterSidebar = document.getElementById('filterSidebar');
+
+        // Function to toggle sidebar visibility on mobile
+        function toggleSidebar(show) {
+            if (show) {
+                // Show as a fixed overlay on mobile
+                filterSidebar.classList.remove('hidden', 'lg:block');
+                filterSidebar.classList.add('fixed', 'inset-0', 'bg-white', 'z-20', 'p-8', 'overflow-y-auto');
+            } else {
+                // Hide on mobile
+                filterSidebar.classList.add('hidden');
+                filterSidebar.classList.remove('fixed', 'inset-0', 'bg-white', 'z-20', 'p-8', 'overflow-y-auto');
+                // Re-add lg:block for desktop view
+                if (window.innerWidth >= 1024) {
+                    filterSidebar.classList.add('lg:block');
+                }
+            }
+        }
+        
+        // Mobile button listeners
+        showFiltersButton.addEventListener('click', () => toggleSidebar(true));
+        closeFiltersButton.addEventListener('click', () => toggleSidebar(false));
+
+        // Ensure sidebar is visible on desktop on resize
+        window.addEventListener('resize', () => {
+            if (window.innerWidth >= 1024) {
+                filterSidebar.classList.remove('hidden', 'fixed', 'inset-0', 'bg-white', 'z-20', 'p-8', 'overflow-y-auto');
+                filterSidebar.classList.add('lg:block');
+            } else if (filterSidebar.classList.contains('fixed')) {
+                // If the fixed overlay is active, keep it visible, otherwise hide it.
+            } else {
+                filterSidebar.classList.add('hidden');
+            }
+        });
+        
+        // Initial setup for desktop view
+        if (window.innerWidth >= 1024) {
+             filterSidebar.classList.remove('hidden');
+             filterSidebar.classList.add('lg:block');
+        }
+
+
+        // --- Filtering Logic ---
+        const courseCards = document.querySelectorAll('.course-card');
+        const searchInput = document.getElementById('courseSearchInput');
+        const noResultsMessage = document.getElementById('noResults');
+
+        function filterCourses() {
+            const searchTerm = searchInput.value.toLowerCase().trim();
+            const selectedCategories = Array.from(document.querySelectorAll('input[name="category"]:checked')).map(cb => cb.value.toLowerCase());
+            const selectedPrice = document.querySelector('input[name="price"]:checked')?.value.toLowerCase() || 'all';
+            const selectedLevels = Array.from(document.querySelectorAll('input[name="level"]:checked')).map(cb => cb.value.toLowerCase());
+
+            let resultsFound = 0;
+
+            courseCards.forEach(card => {
+                const cardName = card.getAttribute('data-name').toLowerCase();
+                const cardCategory = card.getAttribute('data-category').toLowerCase();
+                const cardPrice = card.getAttribute('data-price').toLowerCase();
+                const cardLevel = card.getAttribute('data-level').toLowerCase();
+
+                // 1. Search Filter
+                const nameMatch = cardName.includes(searchTerm);
+
+                // 2. Category Filter
+                const categoryMatch = selectedCategories.length === 0 || selectedCategories.includes(cardCategory);
+
+                // 3. Price Filter
+                const priceMatch = selectedPrice === 'all' || selectedPrice === cardPrice;
+
+                // 4. Level Filter
+                const levelMatch = selectedLevels.length === 0 || selectedLevels.includes(cardLevel);
+
+                if (nameMatch && categoryMatch && priceMatch && levelMatch) {
+                    card.classList.remove('hidden');
+                    resultsFound++;
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+
+            // Toggle No Results Message
+            if (resultsFound === 0) {
+                noResultsMessage.classList.remove('hidden');
+            } else {
+                noResultsMessage.classList.add('hidden');
+            }
+        }
+
+        function clearFilters() {
+            document.getElementById('courseSearchInput').value = '';
+            document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => checkbox.checked = false);
+            document.querySelector('input[name="price"][value="All"]').checked = true;
+            filterCourses();
+        }
+
+    </script>
+</body>
+</html>
